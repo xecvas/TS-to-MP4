@@ -1,0 +1,190 @@
+﻿<Window x:Class="TS_to_MP4.AboutWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="About TS to MP4 Converter" Height="600" Width="700"
+        WindowStartupLocation="CenterOwner"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False">
+
+    <Window.Resources>
+        <SolidColorBrush x:Key="AppBgBrush" Color="Transparent"/>
+        <SolidColorBrush x:Key="CardBgBrush" Color="Transparent"/>
+        <SolidColorBrush x:Key="TextPrimaryBrush" Color="Transparent"/>
+        <SolidColorBrush x:Key="TextSecondaryBrush" Color="Transparent"/>
+        <SolidColorBrush x:Key="BorderDefaultBrush" Color="Transparent"/>
+        <SolidColorBrush x:Key="ControlBgBrush" Color="Transparent"/>
+
+        <Style x:Key="ModernThumbStyle" TargetType="Thumb">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Thumb">
+                        <Border x:Name="ThumbBorder" CornerRadius="5" Width="10" Background="#495057" Margin="1"/>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ThumbBorder" Property="Background" Value="#2C3645"/>
+                            </Trigger>
+                            <Trigger Property="IsDragging" Value="True">
+                                <Setter TargetName="ThumbBorder" Property="Background" Value="#2C3645"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="ScrollBar">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Style.Triggers>
+                <Trigger Property="Orientation" Value="Horizontal">
+                    <Setter Property="Height" Value="8"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ScrollBar">
+                                <Grid Background="Transparent">
+                                    <Track x:Name="PART_Track">
+                                        <Track.Thumb>
+                                            <Thumb Style="{StaticResource ModernThumbStyle}" Margin="0"/>
+                                        </Track.Thumb>
+                                    </Track>
+                                </Grid>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Trigger>
+
+                <Trigger Property="Orientation" Value="Vertical">
+                    <Setter Property="Width" Value="6"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ScrollBar">
+                                <Grid Background="Transparent">
+                                    <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                        <Track.Thumb>
+                                            <Thumb Style="{StaticResource ModernThumbStyle}" Margin="0"/>
+                                        </Track.Thumb>
+                                    </Track>
+                                </Grid>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style TargetType="Button" x:Key="ModernButton">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="6" Padding="25,8">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="true">
+                                <Setter TargetName="border" Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="true">
+                                <Setter TargetName="border" Property="Opacity" Value="0.7"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="TextBlock" x:Key="ParagraphText">
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="LineHeight" Value="20"/>
+        </Style>
+
+        <Style TargetType="TextBlock" x:Key="SectionHeader">
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Margin" Value="0,20,0,8"/>
+        </Style>
+    </Window.Resources>
+
+    <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" CornerRadius="10">
+        <Border.Effect>
+            <DropShadowEffect ShadowDepth="4" BlurRadius="15" Opacity="0.2" Direction="270" Color="Black"/>
+        </Border.Effect>
+
+        <Grid Margin="25" MouseLeftButtonDown="Window_MouseLeftButtonDown">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,20">
+                <Image Source="assets/icon.ico" Width="28" Height="28" Margin="0,0,12,0"/>
+                <TextBlock Text="TS to MP4 Converter Pro" FontWeight="Bold" FontSize="18" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+            </StackPanel>
+
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,0,0,15" Padding="0,0,15,0">
+                <StackPanel>
+
+                    <TextBlock Style="{StaticResource ParagraphText}" Margin="0,0,0,15">
+                        A simple, safe, and transparent tool to convert <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}">.ts</Run> (Transport Stream) video files into <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}">.mp4</Run> format without losing video quality.
+                    </TextBlock>
+
+                    <TextBlock Text="📝 How to use:" Style="{StaticResource SectionHeader}"/>
+                    <StackPanel Margin="10,0,0,15">
+                        <TextBlock Style="{StaticResource ParagraphText}" Margin="0,0,0,8">
+                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}">1. Video folder:</Run> Select the folder containing your .ts files.
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource ParagraphText}" Margin="0,0,0,8">
+                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}">2. Output folder:</Run> Choose where to save the converted files, or check "Save to Source Folder".
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource ParagraphText}" Margin="0,0,0,8">
+                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}">3. Options:</Run> Configure sound alerts, whether to overwrite existing files, and if you want to keep the original files.
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource ParagraphText}">
+                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}">4. Start:</Run> Click Start to begin. Monitor the real-time status in the log table.
+                        </TextBlock>
+                    </StackPanel>
+
+                    <TextBlock Text="⚙️ How it works (Transparency):" Style="{StaticResource SectionHeader}"/>
+                    <TextBlock Style="{StaticResource ParagraphText}" Margin="0,0,0,10">
+                        To prevent audio sync issues and broken durations common in downloaded .ts files, this app uses a highly reliable 2-step process:
+                    </TextBlock>
+                    <StackPanel Margin="10,0,0,15">
+                        <TextBlock Style="{StaticResource ParagraphText}" Margin="0,0,0,6">
+                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}">1. mkvmerge:</Run> Rebuilds and fixes the file's timestamp structure (remux to MKV).
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource ParagraphText}">
+                            <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}">2. ffmpeg:</Run> Safely copies the fixed streams into an MP4 container (no re-encoding).
+                        </TextBlock>
+                    </StackPanel>
+
+                    <TextBlock Text="⚠️ Required dependencies:" Style="{StaticResource SectionHeader}"/>
+                    <TextBlock Style="{StaticResource ParagraphText}" Margin="0,0,0,8">
+                        Both tools must be installed and added to your system's PATH. You can download them here:
+                    </TextBlock>
+                    <StackPanel Margin="10,0,0,15">
+                        <TextBlock FontSize="13" Margin="0,0,0,6">
+                            • <Hyperlink NavigateUri="https://ffmpeg.org/download.html" RequestNavigate="Hyperlink_RequestNavigate" Foreground="#0D6EFD">Download FFmpeg</Hyperlink>
+                        </TextBlock>
+                        <TextBlock FontSize="13">
+                            • <Hyperlink NavigateUri="https://mkvtoolnix.download/" RequestNavigate="Hyperlink_RequestNavigate" Foreground="#0D6EFD">Download MKVToolNix (mkvmerge)</Hyperlink>
+                        </TextBlock>
+                    </StackPanel>
+
+                    <TextBlock Text="🗑️ File behavior:" Style="{StaticResource SectionHeader}"/>
+                    <TextBlock Style="{StaticResource ParagraphText}">
+                        The app will <Run FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}">only</Run> remove the original .ts file if the conversion completes successfully, unless you check "Keep Original Source Files".
+                    </TextBlock>
+
+                </StackPanel>
+            </ScrollViewer>
+
+            <Button Name="btnOk" Grid.Row="2" Content="Got it!" Style="{StaticResource ModernButton}" Background="#0D6EFD" HorizontalAlignment="Center" Click="btnOk_Click"/>
+        </Grid>
+    </Border>
+</Window>

@@ -1,0 +1,476 @@
+﻿<Window x:Class="TS_to_MP4.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="TS to MP4 Converter" Height="645" Width="1050"
+        WindowStartupLocation="CenterScreen"
+        KeyboardNavigation.TabNavigation="None"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        Icon="assets/icon.ico">
+
+    <Window.Resources>
+        <SolidColorBrush x:Key="AppBgBrush" Color="#F0F2F5"/>
+        <SolidColorBrush x:Key="CardBgBrush" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="TextPrimaryBrush" Color="#212529"/>
+        <SolidColorBrush x:Key="TextSecondaryBrush" Color="#495057"/>
+        <SolidColorBrush x:Key="BorderDefaultBrush" Color="#DEE2E6"/>
+        <SolidColorBrush x:Key="ControlBgBrush" Color="#E9ECEF"/>
+
+        <Style x:Key="ModernThumbStyle" TargetType="Thumb">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Thumb">
+                        <Border x:Name="ThumbBorder" CornerRadius="6" Background="DarkGray" Margin="1"/>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ThumbBorder" Property="Background" Value="#2BDCFF"/>
+                            </Trigger>
+                            <Trigger Property="IsDragging" Value="True">
+                                <Setter TargetName="ThumbBorder" Property="Background" Value="#17A2B8"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="ScrollBar">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Style.Triggers>
+                <Trigger Property="Orientation" Value="Horizontal">
+                    <Setter Property="Height" Value="8"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ScrollBar">
+                                <Grid Background="Transparent">
+                                    <Track x:Name="PART_Track">
+                                        <Track.Thumb>
+                                            <Thumb Style="{StaticResource ModernThumbStyle}" Margin="0"/>
+                                        </Track.Thumb>
+                                    </Track>
+                                </Grid>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Trigger>
+                <Trigger Property="Orientation" Value="Vertical">
+                    <Setter Property="Width" Value="6"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ScrollBar">
+                                <Grid Background="Transparent">
+                                    <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                        <Track.Thumb>
+                                            <Thumb Style="{StaticResource ModernThumbStyle}" Margin="0"/>
+                                        </Track.Thumb>
+                                    </Track>
+                                </Grid>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style TargetType="Button" x:Key="ModernButton">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="15,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="6" SnapsToDevicePixels="true"/>
+                            <Border x:Name="hoverOverlay" Background="White" Opacity="0" CornerRadius="6" IsHitTestVisible="False"/>
+                            <Border x:Name="pressedOverlay" Background="Black" Opacity="0" CornerRadius="6" IsHitTestVisible="False"/>
+                            <ContentPresenter Focusable="False" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="true">
+                                <Setter TargetName="hoverOverlay" Property="Opacity" Value="0.15"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="true">
+                                <Setter TargetName="pressedOverlay" Property="Opacity" Value="0.15"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="false">
+                                <Setter TargetName="border" Property="Background" Value="{DynamicResource ControlBgBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ExportButtonStyle" TargetType="Button" BasedOn="{StaticResource ModernButton}">
+            <Setter Property="Background" Value="#D3D9DF"/>
+            <Setter Property="Foreground" Value="#212529"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsChecked, ElementName=tglTheme}" Value="True">
+                    <Setter Property="Background" Value="#495057"/>
+                    <Setter Property="Foreground" Value="#FFFFFF"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style TargetType="Button" x:Key="IconButton">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Width" Value="34"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="true">
+                                <Setter TargetName="border" Property="Background" Value="{DynamicResource ControlBgBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="true">
+                                <Setter TargetName="border" Property="Background" Value="{DynamicResource BorderDefaultBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ThemeToggleSwitchStyle" TargetType="ToggleButton">
+            <Setter Property="Width" Value="52"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Grid>
+                            <Border x:Name="Track" Background="{DynamicResource ControlBgBrush}" CornerRadius="14" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1.5"/>
+                            <Border x:Name="Knob" Background="#2D2D2D" Width="22" Height="22" CornerRadius="11" HorizontalAlignment="Left" Margin="3">
+                                <Grid>
+                                    <Path x:Name="SunIcon" Data="M12,7c-2.76,0-5,2.24-5,5s2.24,5,5,5s5-2.24,5-5S14.76,7,12,7z M2,13l2,0c0.55,0,1-0.45,1-1s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S1.45,13,2,13z M20,13l2,0c0.55,0,1-0.45,1-1s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S19.45,13,20,13z M11,2v2c0,0.55,0.45,1,1,1s1-0.45,1-1V2c0-0.55-0.45-1-1-1S11,1.45,11,2z M11,20v2c0,0.55,0.45,1,1,1s1-0.45,1-1v-2c0-0.55-0.45-1-1-1S11,19.45,11,20z M5.99,4.58c-0.39-0.39-1.03-0.39-1.41,0c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0s0.39-1.03,0-1.41L5.99,4.58z M18.36,16.95c-0.39-0.39-1.03-0.39-1.41,0c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0s0.39-1.03,0-1.41L18.36,16.95z M7.05,18.36c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0s0.39-1.03,0-1.41l-1.06-1.06c-0.39-0.39-1.03-0.39-1.41,0L7.05,18.36z M16.95,5.99c0.39,0.39,1.03,0.39,1.41,0c0.39-0.39,0.39-1.03,0-1.41l-1.06-1.06c-0.39-0.39-1.03-0.39-1.41,0s-0.39,1.03,0,1.41L16.95,5.99z" 
+                                          Fill="#FFB900" Stretch="Uniform" Width="14" Height="14" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                    <Path x:Name="MoonIcon" Data="M9.37,5.51C9.19,6.13,9.1,6.79,9.1,7.47c0,3.76,3.05,6.81,6.81,6.81c0.68,0,1.34-0.09,1.96-0.27c-1.12,1.71-3.04,2.84-5.23,2.84c-3.48,0-6.31-2.83-6.31-6.31C6.34,8.35,7.56,6.51,9.37,5.51z" 
+                                          Fill="#546E7A" Stretch="Uniform" Width="13" Height="13" Opacity="0" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
+                                <Setter TargetName="Knob" Property="Background" Value="White"/>
+                                <Setter TargetName="SunIcon" Property="Opacity" Value="0"/>
+                                <Setter TargetName="MoonIcon" Property="Opacity" Value="1"/>
+                                <Setter TargetName="Track" Property="BorderBrush" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="TextBlock" x:Key="DynamicCheckText">
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsChecked, RelativeSource={RelativeSource AncestorType=CheckBox}}" Value="True">
+                    <Setter Property="FontWeight" Value="SemiBold"/>
+                    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style TargetType="Border" x:Key="CardContainer">
+            <Setter Property="Background" Value="{DynamicResource CardBgBrush}"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="15"/>
+            <Setter Property="Margin" Value="0,0,0,15"/>
+        </Style>
+
+        <Style TargetType="TextBlock" x:Key="CenterText">
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+        </Style>
+
+        <ControlTemplate x:Key="ComboBoxToggleButton" TargetType="ToggleButton">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition />
+                    <ColumnDefinition Width="30" />
+                </Grid.ColumnDefinitions>
+                <Border x:Name="Border" Grid.ColumnSpan="2" CornerRadius="6"
+                Background="{DynamicResource ControlBgBrush}" 
+                BorderBrush="{DynamicResource BorderDefaultBrush}" 
+                BorderThickness="1" />
+                <Path x:Name="Arrow" Grid.Column="1" Fill="{DynamicResource TextSecondaryBrush}" 
+              HorizontalAlignment="Center" VerticalAlignment="Center" 
+              Data="M0,0 L0,2 L4,6 L8,2 L8,0 L4,4 z" />
+            </Grid>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="true">
+                    <Setter TargetName="Border" Property="Background" Value="{DynamicResource BorderDefaultBrush}" />
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+
+        <Style TargetType="ComboBox" x:Key="ModernComboBox">
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Setter Property="Background" Value="{DynamicResource ControlBgBrush}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <ToggleButton Name="ToggleButton" Template="{StaticResource ComboBoxToggleButton}" Focusable="false" 
+                                  IsChecked="{Binding Path=IsDropDownOpen,Mode=TwoWay,RelativeSource={RelativeSource TemplatedParent}}" ClickMode="Press" />
+                            <ContentPresenter Name="ContentSite" IsHitTestVisible="False" Content="{TemplateBinding SelectionBoxItem}" 
+                                      Margin="12,0,30,0" VerticalAlignment="Center" HorizontalAlignment="Left" />
+
+                            <Popup Name="Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False" PopupAnimation="Slide">
+                                <Grid Name="DropDown" SnapsToDevicePixels="True" MinWidth="{TemplateBinding ActualWidth}" MaxHeight="200">
+                                    <Border x:Name="DropDownBorder" Background="{DynamicResource CardBgBrush}" BorderThickness="1" 
+                                    BorderBrush="{DynamicResource BorderDefaultBrush}" CornerRadius="6" Margin="0,4,0,0">
+                                        <Border.Effect>
+                                            <DropShadowEffect ShadowDepth="2" BlurRadius="6" Opacity="0.15" Direction="270"/>
+                                        </Border.Effect>
+                                        <ScrollViewer Margin="0,4" SnapsToDevicePixels="True">
+                                            <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained" />
+                                        </ScrollViewer>
+                                    </Border>
+                                </Grid>
+                            </Popup>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="ComboBoxItem" x:Key="ModernComboBoxItem">
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Padding" Value="12,8" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border Name="Border" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="true">
+                                <Setter TargetName="Border" Property="Background" Value="{DynamicResource ControlBgBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="true">
+                                <Setter TargetName="Border" Property="Background" Value="#0D6EFD" />
+                                <Setter Property="Foreground" Value="White" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Border Background="{DynamicResource AppBgBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" CornerRadius="10">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="45"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0" Background="Transparent" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="20,0,0,0">
+                    <Image Source="assets/icon.ico" Width="20" Height="20" Margin="0,0,10,0"/>
+                    <TextBlock Text="TS to MP4 Converter" FontWeight="Bold" FontSize="14" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,15,0">
+                    <ToggleButton Name="tglTheme" Style="{StaticResource ThemeToggleSwitchStyle}" IsChecked="True" Checked="tglTheme_Checked" 
+              Unchecked="tglTheme_Unchecked" Margin="0,0,15,0"/>
+                    <Button Name="btnRecheck" Style="{StaticResource IconButton}" ToolTip="Recheck system &amp; Reset settings" Click="btnRecheck_Click" Margin="0,0,5,0">
+                        <Image Source="assets/recheck.png" Width="16" Height="16" Stretch="Uniform"/>
+                    </Button>
+                    <Button Name="btnInfo" Style="{StaticResource IconButton}" Click="btnInfo_Click" Margin="0,0,10,0">
+                        <Image Source="assets/info.png" Width="19" Height="19" Stretch="Uniform"/>
+                    </Button>
+                    <Button Name="btnClose" Content="✕" Style="{StaticResource IconButton}" Click="btnClose_Click" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="16" FontWeight="Bold"/>
+                </StackPanel>
+            </Grid>
+
+            <Grid Grid.Row="1" Margin="20,5,20,20">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="380"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Margin="0,0,15,0">
+                    <Border Style="{StaticResource CardContainer}">
+                        <StackPanel>
+                            <TextBlock Text="📁 Directory Settings" FontWeight="Bold" FontSize="14" Foreground="#0D6EFD" Margin="0,0,0,15"/>
+                            <Label Content="Source Folder:" FontWeight="SemiBold" Padding="0,0,0,5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                            <Grid Margin="0,0,0,15">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox Name="txtFolder" Grid.Column="0" Height="34" Padding="5,0" VerticalContentAlignment="Center" IsReadOnly="True" Background="{DynamicResource ControlBgBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}"/>
+                                <Button Name="btnBrowseFolder" Content="Browse" Grid.Column="1" Width="80" Margin="10,0,0,0" Style="{StaticResource ModernButton}" Background="#6C757D" Click="btnBrowseFolder_Click"/>
+                            </Grid>
+                            <Label Content="Output Folder:" FontWeight="SemiBold" Padding="0,0,0,5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox Name="txtOutput" Grid.Column="0" Height="34" Padding="5,0" VerticalContentAlignment="Center" IsReadOnly="True" Background="{DynamicResource ControlBgBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}"/>
+                                <Button Name="btnBrowseOutput" Content="Browse" Grid.Column="1" Width="80" Margin="10,0,0,0" Style="{StaticResource ModernButton}" Background="#6C757D" Click="btnBrowseOutput_Click"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardContainer}" x:Name="grpConversionSettings">
+                        <StackPanel>
+                            <TextBlock Text="⚙️ Conversion Options" FontWeight="Bold" FontSize="14" Foreground="#0D6EFD" Margin="0,0,0,15"/>
+                            <CheckBox Name="chkUseSource" Margin="0,0,0,12" Checked="chkUseSource_CheckedChanged" Unchecked="chkUseSource_CheckedChanged" IsChecked="False">
+                                <Grid>
+                                    <TextBlock Text="Save to Source Folder" FontWeight="Bold" Visibility="Hidden"/>
+                                    <TextBlock Text="Save to Source Folder" Style="{StaticResource DynamicCheckText}"/>
+                                </Grid>
+                            </CheckBox>
+                            <CheckBox Name="chkKeep" Margin="0,0,0,12" IsChecked="False">
+                                <Grid>
+                                    <TextBlock Text="Keep Original Source Files" FontWeight="Bold" Visibility="Hidden"/>
+                                    <TextBlock Text="Keep Original Source Files" Style="{StaticResource DynamicCheckText}"/>
+                                </Grid>
+                            </CheckBox>
+                            <CheckBox Name="chkOverwrite" Margin="0,0,0,12" IsChecked="False">
+                                <Grid>
+                                    <TextBlock Text="Overwrite Existing Files" FontWeight="Bold" Visibility="Hidden"/>
+                                    <TextBlock Text="Overwrite Existing Files" Style="{StaticResource DynamicCheckText}"/>
+                                </Grid>
+                            </CheckBox>
+                            <CheckBox Name="chkSound" Margin="0,0,0,12" IsChecked="False">
+                                <Grid>
+                                    <TextBlock Text="Play Notification Sound on Finish" FontWeight="Bold" Visibility="Hidden"/>
+                                    <TextBlock Text="Play Notification Sound on Finish" Style="{StaticResource DynamicCheckText}"/>
+                                </Grid>
+                            </CheckBox>
+                            <CheckBox Name="chkOpenFolder" IsChecked="False">
+                                <Grid>
+                                    <TextBlock Text="Open Output Folder on Finish" FontWeight="Bold" Visibility="Hidden"/>
+                                    <TextBlock Text="Open Output Folder on Finish" Style="{StaticResource DynamicCheckText}"/>
+                                </Grid>
+                            </CheckBox>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardContainer}" Margin="0">
+                        <StackPanel>
+                            <TextBlock Text="🚀 Execution" FontWeight="Bold" FontSize="14" Foreground="#0D6EFD" Margin="0,0,0,15"/>
+                            <Grid Margin="0,0,0,15">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Button Name="btnStart" Content="START CONVERSION" Grid.Column="0" Height="40" Margin="0,0,5,0" Style="{StaticResource ModernButton}" Background="#198754" Click="btnStart_Click"/>
+                                <Button Name="btnStop" Content="STOP / CANCEL" Grid.Column="1" Height="40" Margin="5,0,0,0" Style="{StaticResource ModernButton}" Background="#DC3545" Click="btnStop_Click" IsEnabled="False"/>
+                            </Grid>
+                            <Label Name="lblProgress" Content="Ready (0%)" HorizontalAlignment="Center" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                            <ProgressBar Name="progressBar" Height="10" Minimum="0" Maximum="100" Value="0" Foreground="#0D6EFD" Background="{DynamicResource ControlBgBrush}" BorderThickness="0"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <Border Grid.Column="1" Background="{DynamicResource CardBgBrush}" CornerRadius="8" Padding="15" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <UniformGrid Columns="4" Grid.Row="0" Margin="0,0,0,15">
+
+                            <ComboBox Name="cmbFilter" Grid.Column="0" Width="120" Height="34" SelectedIndex="0" 
+SelectionChanged="cmbFilter_SelectionChanged" 
+Style="{StaticResource ModernComboBox}" 
+ItemContainerStyle="{StaticResource ModernComboBoxItem}" 
+ToolTip="Filter log entries by status">
+                                <ComboBoxItem Content="All Status"/>
+                                <ComboBoxItem Content="COMPLETED"/>
+                                <ComboBoxItem Content="FAILED"/>
+                                <ComboBoxItem Content="SKIPPED"/>
+                            </ComboBox>
+
+                            <Border Background="{DynamicResource ControlBgBrush}" CornerRadius="4" Padding="10,5" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Label Name="lblTimer" Content="⏱ 00:00:00" MinWidth="100" HorizontalContentAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" Foreground="#0D6EFD" Padding="0"/>
+                            </Border>
+
+                            <Label Name="lblStats" Content="✔ 0  |  ✖ 0  |  ⏭ 0" MinWidth="180" HorizontalContentAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" Padding="0"/>
+
+                            <Button Name="btnExport" Content="Export Log" Width="100" Height="34" HorizontalAlignment="Right" Style="{StaticResource ModernButton}" Background="#6C757D"/>
+                        </UniformGrid>
+
+                        <DataGrid Name="dgvLog" Grid.Row="1" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" 
+                                  HeadersVisibility="Column" Background="Transparent" Foreground="{DynamicResource TextPrimaryBrush}" RowBackground="Transparent" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" RowHeight="32" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource BorderDefaultBrush}" EnableRowVirtualization="True"
+          VirtualizingPanel.IsVirtualizing="True"
+          VirtualizingPanel.VirtualizationMode="Recycling">
+                            <DataGrid.Resources>
+                                <Style TargetType="DataGridCell">
+                                    <Setter Property="BorderThickness" Value="0"/>
+                                    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                    <Setter Property="Padding" Value="5,0"/>
+                                </Style>
+                                <Style TargetType="DataGridColumnHeader">
+                                    <Setter Property="Background" Value="{DynamicResource ControlBgBrush}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="Padding" Value="10,8"/>
+                                    <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                                    <Setter Property="BorderBrush" Value="{DynamicResource BorderDefaultBrush}"/>
+                                    <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                                </Style>
+                            </DataGrid.Resources>
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="ACTION" Binding="{Binding Action}" Width="80" ElementStyle="{StaticResource CenterText}"/>
+                                <DataGridTextColumn Header="SOURCE FILE" Binding="{Binding Src}" Width="*" ElementStyle="{StaticResource CenterText}"/>
+                                <DataGridTextColumn Header="DESTINATION" Binding="{Binding Dest}" Width="*" ElementStyle="{StaticResource CenterText}"/>
+                                <DataGridTextColumn Header="STATUS" Binding="{Binding Status}" Width="120">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource CenterText}">
+                                            <Setter Property="FontWeight" Value="Bold"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding StatusBase}" Value="COMPLETED">
+                                                    <Setter Property="Foreground" Value="#198754"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding StatusBase}" Value="COMPLETE">
+                                                    <Setter Property="Foreground" Value="#198754"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding StatusBase}" Value="FAILED">
+                                                    <Setter Property="Foreground" Value="#DC3545"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding StatusBase}" Value="ERROR">
+                                                    <Setter Property="Foreground" Value="#DC3545"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding StatusBase}" Value="SKIPPED">
+                                                    <Setter Property="Foreground" Value="#6C757D"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding StatusBase}" Value="CONVERTING...">
+                                                    <Setter Property="Foreground" Value="#0D6EFD"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>
